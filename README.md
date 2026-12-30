@@ -33,3 +33,17 @@ Cài Python 3.10+, Google Chrome và FFmpeg có libx264 trong PATH. Chạy từ 
     python render.py PATH_TO_PROJECT PATH_TO_OUTPUT.mp4
 
 Bản xuất thành công thay thế tệp đích. Kiểm tra thời lượng, âm thanh, nhịp chuyển cảnh và độ khớp lời trước khi phát hành.
+
+## Chuyển động theo khớp
+
+Chép motion.js vào thư mục dự án và nạp bằng <script src="motion.js"></script> trước mã hoạt hình. Các điểm dùng pixel [x, y], trục y hướng xuống.
+
+- Gọi removeGreenScreen(image) một lần sau khi ảnh đã giải mã. Dùng Canvas trả về làm nguồn vẽ.
+- Khai báo mỗi sprite bằng {image, crop: [x, y, width, height], anchor: [x, y]}. Điểm neo tính trên ảnh nguồn đầy đủ. drawSprite(context, sprite, position, angle) xoay quanh điểm neo theo radian.
+- Với chi hướng xuống trên ảnh nguồn, thêm length là khoảng cách hai khớp trên ảnh. Giữ target cố định trong pha chân trụ. solveLimb trả về vị trí khớp giữa và điểm cuối trong tầm với. Dùng bend bằng 1 hoặc -1 để chọn chiều gập.
+
+    const {joint, end} = solveLimb(start, target, upperLength, lowerLength, bend)
+    drawSegment(context, upperSprite, start, joint, widthScale)
+    drawSegment(context, lowerSprite, joint, end, widthScale)
+
+Dùng sampleArc(start, end, height, progress) cho vật chuyển động giữa hai mốc tiếp xúc. progress chạy từ 0 đến 1. height là độ nâng so với đường thẳng ở giữa quãng. Căn âm thanh theo cùng mốc tiếp xúc, kiểm tra các khung hình liền trước và sau.
