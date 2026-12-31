@@ -47,3 +47,29 @@ Chép motion.js vào thư mục dự án và nạp bằng <script src="motion.js
     drawSegment(context, lowerSprite, joint, end, widthScale)
 
 Dùng sampleArc(start, end, height, progress) cho vật chuyển động giữa hai mốc tiếp xúc. progress chạy từ 0 đến 1. height là độ nâng so với đường thẳng ở giữa quãng. Căn âm thanh theo cùng mốc tiếp xúc, kiểm tra các khung hình liền trước và sau.
+
+## Nhân vật VRoid và Three.js
+
+Cài Node.js, chạy npm ci rồi npm run build trong kho. Chép dist/avatar.js vào thư mục dự án bên cạnh index.html. Đặt tệp VRM đã xuất từ VRoid Studio vào cùng dự án. Trình tải giữ vật liệu MToon nếu mô hình có khai báo. Dùng máy chủ HTTP để xem trước mô-đun ES.
+
+Trong script type="module", tạo scene và camera bằng THREE xuất từ avatar.js. Gắn WebGLRenderer vào canvas đầu tiên, bật preserveDrawingBuffer để xuất khung hình. Đoạn sau giả định scene, renderer, camera, avatarURL, fps và contactTime do dự án cung cấp.
+
+    import { loadAvatar, getJointPosition, applyPose, getBalancePose,
+             getKickPose, getGazePose } from './avatar.js'
+
+    const avatar = await loadAvatar(scene, avatarURL)
+    const pin = { name: 'leftFoot', position: getJointPosition(avatar, 'leftFoot') }
+    window.draw = time => {
+      const delta = time - contactTime
+      const lift = Math.exp(-((delta / 0.22) ** 2))
+      const joints = {
+        ...getBalancePose(time, lift),
+        ...getKickPose(delta, 'right'),
+        ...getGazePose(0.1, 0)
+      }
+      applyPose(avatar, 1 / fps, { joints, pin })
+      renderer.render(scene, camera)
+    }
+    window.ready = true
+
+Dùng giây cho thời gian và radian cho ba góc xoay XYZ. Tham số thứ hai của applyPose là thời gian giữa hai khung hình. Mỗi lần gọi sẽ đặt lại tư thế và biểu cảm trước khi áp dụng các giá trị mới. Có thể truyền thêm expressions với trọng số 0–1. Bỏ pin khi cả hai chân rời đất. Kiểm tra vị trí tiếp xúc theo tỷ lệ từng nhân vật.

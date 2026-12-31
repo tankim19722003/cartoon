@@ -1,0 +1,14 @@
+{
+  "name": "cartoon-avatar",
+  "private": true,
+  "scripts": {
+    "build": "esbuild avatar.js --bundle --format=esm --outfile=dist/avatar.js"
+  },
+  "dependencies": {
+    "@pixiv/three-vrm": "3.3.3",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
